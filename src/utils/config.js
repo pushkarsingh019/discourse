@@ -1,1 +1,1 @@
-export const backendUrl = process.env.REACT_APP_BACKENDURL || "http://localhost:8080";
+export const backendUrl = import.meta.env.REACT_APP_BACKENDURL || "http://localhost:8080";

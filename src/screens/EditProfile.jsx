@@ -12,7 +12,6 @@ const EditProfile = () => {
     const location = useLocation();
     const { userId } = location.state;
     const { profileReducer, user } = useContext(storeContext);
-    console.log(user.avatar);
     const [formData, setFormData] = useState({
         name: user.name,
         username: user.username,
@@ -20,6 +19,17 @@ const EditProfile = () => {
         portfolioLink: user.portfolioLink,
     });
     const [selectedImage, setSelectedImage] = useState(null);
+    const [preview, setPreview] = useState(null);
+    useEffect(() => {
+        if (!selectedImage) {
+            setPreview(null);
+            return;
+        }
+        const url = URL.createObjectURL(selectedImage);
+        setPreview(url);
+        return () => URL.revokeObjectURL(url);
+    }, [selectedImage]);
+
     const fileInputRef = useRef(null);
     const navigate = useNavigate();
     useEffect(() => {
@@ -38,10 +48,9 @@ const EditProfile = () => {
             data: formData,
             id: userId,
         });
-        profileReducer({
-            type: "upload_profile_pic",
-            imageData: imageData,
-        });
+        if (selectedImage) {
+            profileReducer({ type: "upload_profile_pic", imageData });
+        }
         navigate(-1);
     };
 
@@ -62,10 +71,10 @@ const EditProfile = () => {
                 </div>
                 <div className="px-4 mt-7">
                     <div className="flex justify-center items-center relative">
-                        {selectedImage ? (
+                        {preview ? (
                             <img
                                 onClick={() => fileInputRef.current.click()}
-                                src={URL.createObjectURL(selectedImage)}
+                                src={preview}
                                 alt="profile"
                                 className="w-28 h-28 blur-[0.5px] object-cover rounded-full mb-6 md:w-36 md:h-36"
                             />
@@ -86,11 +95,14 @@ const EditProfile = () => {
                         <input
                             ref={fileInputRef}
                             type="file"
-                            accept="/*"
+                            accept="image/png,image/jpeg,image/webp,image/gif"
                             className="hidden hover:block"
-                            onChange={(e) =>
-                                setSelectedImage(e.target.files[0])
-                            }
+                            onChange={(e) => {
+                                const file = e.target.files?.[0];
+                                const valid = file && ["image/png", "image/jpeg", "image/webp", "image/gif"].includes(file.type);
+                                setSelectedImage(valid ? file : null);
+                                if (!valid) e.target.value = "";
+                            }}
                         />
                     </div>
 
